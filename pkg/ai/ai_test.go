@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -246,6 +247,28 @@ func TestOpenAIRequest(t *testing.T) {
 	}
 	if f := sent.ResponseFormat; f.Type != "json_schema" || len(f.JSONSchema.Schema.Required) != 6 {
 		t.Errorf("response_format = %+v", f)
+	}
+}
+
+func TestOllamaRequest(t *testing.T) {
+	var sent struct {
+		Format struct {
+			Required   []string `json:"required"`
+			Properties struct {
+				Category struct {
+					Enum []string `json:"enum"`
+				} `json:"category"`
+			} `json:"properties"`
+		} `json:"format"`
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&sent)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+	_, _, _ = (&Ollama{URL: srv.URL, Model: "m"}).Complete(context.Background(), "s", "u")
+	if f := sent.Format; len(f.Required) != 6 || !slices.Equal(f.Properties.Category.Enum, Categories) {
+		t.Errorf("format = %+v", f)
 	}
 }
 

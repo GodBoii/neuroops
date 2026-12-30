@@ -66,7 +66,7 @@ work to do: the last column says which.
 | --- | --- | --- |
 | All nodes are Spot | AWS can take both in the same hour | On-demand base in the production profile, #46 |
 | Prometheus and Loki write on node disks | Metrics and logs are lost with the node | Accepted: durable storage in #46 |
-| No backup of cluster state | None today: Git and Secrets Manager hold everything | #74 when there is state |
+| No backup of cluster state | None today: Git and Secrets Manager hold everything | Accepted: the cluster is rebuilt from Git |
 | Open incidents and the AI budget are kept in memory | A restart of the operator forgets them | Accepted: no safety impact, MTTR samples are lost |
 | One replica of the operator | Up to a few minutes without detection | Accepted: leader election is ready for a second one |
 

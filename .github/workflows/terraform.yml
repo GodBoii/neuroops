@@ -4,10 +4,10 @@ name: Terraform
 on:
   pull_request:
     branches: [main]
-    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+    paths: ["terraform/**", "argocd/platform/**/nodes.yaml", "argocd/platform/karpenter/**", ".github/workflows/terraform.yml"]
   push:
     branches: [main]
-    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+    paths: ["terraform/**", "argocd/platform/**/nodes.yaml", "argocd/platform/karpenter/**", ".github/workflows/terraform.yml"]
 
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff terraform
+      - name: The kill switch also stops the GPU nodes (no AWS access)
+        run: python3 -m unittest discover terraform/modules/killswitch
       - name: terraform validate (every root, no AWS access)
         run: |
           for d in terraform/bootstrap terraform/envs/global terraform/envs/demo; do

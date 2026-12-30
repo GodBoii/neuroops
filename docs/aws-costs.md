@@ -106,6 +106,20 @@ they are no longer needed. `make karpenter-demo` shows both.
 Estimate at 0.023 USD per hour for t4g.large Spot. The NodePool allows 6 vCPU at most, about 0.07 USD per hour, so that a
 mistake in a Deployment cannot get expensive.
 
+## The optional GPU
+
+`make gpu-on` starts nothing: a GPU node exists only while an incident needs the self-hosted model.
+
+| | |
+| --- | --- |
+| g5.xlarge, on-demand, on 2026-12-30 | 1.006 USD per hour. Spot is tried first, when there is capacity |
+| One incident: start, answer, wait before the stop | About 14 minutes, 0.23 USD ([measured](results.md#the-same-incidents-on-a-gpu-in-the-cluster)) |
+| Left on for a month by mistake | About 730 USD |
+
+What stops the last line: the NodePool allows one GPU, KEDA goes back to zero, and the kill switch terminates the node with the cluster, at
+3 AM or when the budget is reached. The budget counts everything, GPU included, but billing data can be a day late: the nightly
+run is the real protection.
+
 ## Measured
 
 | | Value |

@@ -32,7 +32,7 @@ var _ Backend = (*Ollama)(nil)
 func (o *Ollama) Complete(ctx context.Context, system, user string) (string, Usage, error) {
 	in := map[string]any{
 		"model": o.Model, "stream": false, "format": answerSchema,
-		keyMessages: []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}},
+		keyMessages: chat(system, user),
 		// Ollama cuts long prompts to a small default context without an error.
 		"options": map[string]any{keyTemperature: 0, "num_predict": o.MaxTokens, "num_ctx": 16384},
 	}
@@ -57,6 +57,11 @@ func (o *Ollama) Complete(ctx context.Context, system, user string) (string, Usa
 		return "", Usage{}, err
 	}
 	return out.Message.Content, Usage{InputTokens: out.PromptEvalCount, OutputTokens: out.EvalCount}, nil
+}
+
+// chat is the conversation: the instructions, then the incident.
+func chat(system, user string) []map[string]string {
+	return []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}}
 }
 
 // statusError is an answer other than 200.

@@ -32,7 +32,7 @@ var _ Backend = (*OpenAI)(nil)
 func (o *OpenAI) Complete(ctx context.Context, system, user string) (string, Usage, error) {
 	body, err := json.Marshal(map[string]any{
 		"model": o.Model, keyTemperature: 0, "max_tokens": o.MaxTokens,
-		keyMessages: []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}},
+		keyMessages: chat(system, user),
 		"response_format": map[string]any{
 			"type":        "json_schema",
 			"json_schema": map[string]any{"name": "diagnosis", "strict": true, "schema": answerSchema},

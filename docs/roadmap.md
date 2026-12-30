@@ -9,28 +9,40 @@ NeuroOps is built in small sprints. This page says what comes next and, as impor
 - `kubectl neuroops`, Helm chart, signed images
 - Reference architecture on AWS, with measured results
 
-## v1.1: after the launch
-
-**Operator**
+## v1.1: easier to install, safer to trust
 
 | Topic | Issue |
 | --- | --- |
-| New failures to diagnose | [good first issues](https://github.com/SamyBaouche/neuroops/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) |
-| GitLab merge requests | [#116](https://github.com/SamyBaouche/neuroops/issues/116) |
-| Documented and tested setup with Flux | [#117](https://github.com/SamyBaouche/neuroops/issues/117) |
-| Right-sizing: pull requests that lower unused CPU and memory | [#118](https://github.com/SamyBaouche/neuroops/issues/118) |
-| Failures of GPU and model-serving workloads (vLLM) | [#119](https://github.com/SamyBaouche/neuroops/issues/119) |
+| The pull request says if the fix worked | [#148](https://github.com/SamyBaouche/neuroops/issues/148) |
+| `kubectl neuroops init`, the configuration in a few questions | [#149](https://github.com/SamyBaouche/neuroops/issues/149) |
+| Protected `main`, pinned GitHub Actions | [#143](https://github.com/SamyBaouche/neuroops/issues/143), [#146](https://github.com/SamyBaouche/neuroops/issues/146), [#147](https://github.com/SamyBaouche/neuroops/issues/147) |
+| AI: valid answers from Ollama, no memory increase without proof | [#144](https://github.com/SamyBaouche/neuroops/issues/144), [#145](https://github.com/SamyBaouche/neuroops/issues/145) |
+| AI: from 7 to 30 recorded incidents | [#150](https://github.com/SamyBaouche/neuroops/issues/150) |
+| CLI: `--watch`, `--since`, Homebrew and Scoop | [#151](https://github.com/SamyBaouche/neuroops/issues/151), [#114](https://github.com/SamyBaouche/neuroops/issues/114), [#152](https://github.com/SamyBaouche/neuroops/issues/152) |
+| More failures to diagnose | [#108](https://github.com/SamyBaouche/neuroops/issues/108), [#109](https://github.com/SamyBaouche/neuroops/issues/109), [#110](https://github.com/SamyBaouche/neuroops/issues/110), [#111](https://github.com/SamyBaouche/neuroops/issues/111), [#112](https://github.com/SamyBaouche/neuroops/issues/112) |
+| Documentation and Artifact Hub | [#113](https://github.com/SamyBaouche/neuroops/issues/113), [#115](https://github.com/SamyBaouche/neuroops/issues/115), [#153](https://github.com/SamyBaouche/neuroops/issues/153) |
 
-**AWS**
+Many of these are [good first issues](https://github.com/SamyBaouche/neuroops/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22).
+
+## v1.2: remember, and see what users see
 
 | Topic | Issue |
 | --- | --- |
-| Serverless incident pipeline | [#43](https://github.com/SamyBaouche/neuroops/issues/43) |
-| Several accounts with AWS Organizations | [#44](https://github.com/SamyBaouche/neuroops/issues/44) |
-| CloudTrail, KMS, GuardDuty | [#45](https://github.com/SamyBaouche/neuroops/issues/45) |
-| Production profile in Terraform | [#46](https://github.com/SamyBaouche/neuroops/issues/46) |
-| Cost per namespace from the billing export | [#47](https://github.com/SamyBaouche/neuroops/issues/47) |
-| Backups and restore tests | [#74](https://github.com/SamyBaouche/neuroops/issues/74) |
+| `Incident` resource, a history that survives a restart | [#155](https://github.com/SamyBaouche/neuroops/issues/155), [#154](https://github.com/SamyBaouche/neuroops/issues/154) |
+| A service whose SLO is failing, with healthy pods | [#156](https://github.com/SamyBaouche/neuroops/issues/156) |
+| Postmortem written from an incident | [#157](https://github.com/SamyBaouche/neuroops/issues/157) |
+| StatefulSets and DaemonSets | [#158](https://github.com/SamyBaouche/neuroops/issues/158) |
+
+## Later
+
+| Topic | Issue |
+| --- | --- |
+| Jobs and CronJobs | [#159](https://github.com/SamyBaouche/neuroops/issues/159) |
+| Kustomize and plain YAML repositories | [#160](https://github.com/SamyBaouche/neuroops/issues/160) |
+| GitLab, Flux | [#116](https://github.com/SamyBaouche/neuroops/issues/116), [#117](https://github.com/SamyBaouche/neuroops/issues/117) |
+| AI: OpenAI-compatible APIs, similar past incidents | [#161](https://github.com/SamyBaouche/neuroops/issues/161), [#162](https://github.com/SamyBaouche/neuroops/issues/162) |
+| Right-sizing, GPU workloads | [#118](https://github.com/SamyBaouche/neuroops/issues/118), [#119](https://github.com/SamyBaouche/neuroops/issues/119) |
+| AWS: serverless pipeline, several accounts, security, production profile, cost export, backups | [#43](https://github.com/SamyBaouche/neuroops/issues/43), [#44](https://github.com/SamyBaouche/neuroops/issues/44), [#45](https://github.com/SamyBaouche/neuroops/issues/45), [#46](https://github.com/SamyBaouche/neuroops/issues/46), [#47](https://github.com/SamyBaouche/neuroops/issues/47), [#74](https://github.com/SamyBaouche/neuroops/issues/74) |
 
 ## Not planned
 

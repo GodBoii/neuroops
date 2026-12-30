@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 KEDA_VERSION=$(sed -n 's/^ *targetRevision: //p' argocd/optional/keda.yaml)
-MODEL=${MODEL:-qwen2.5:0.5b}
+MODEL=${MODEL:-qwen2.5:1.5b}
 waiting() { kubectl exec -n monitoring deploy/fake-prometheus -- sh -c "echo $1 > /tmp/waiting"; }
 replicas() { kubectl get deploy llm -n llm -o jsonpath='{.spec.replicas}'; }
 debug() {

@@ -27,6 +27,7 @@ func object(properties map[string]any, required ...string) map[string]any {
 	}
 }
 
+// list is bounded: a small model can repeat itself until it has no tokens left.
 func list(items map[string]any) map[string]any {
-	return map[string]any{schemaType: "array", "items": items}
+	return map[string]any{schemaType: "array", "items": items, "maxItems": maxItems}
 }

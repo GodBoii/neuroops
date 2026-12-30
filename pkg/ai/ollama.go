@@ -11,8 +11,11 @@ import (
 
 // Message fields, the same in every API.
 const (
-	keyRole    = "role"
-	keyContent = "content"
+	keyRole        = "role"
+	keyContent     = "content"
+	keyMessages    = "messages"
+	keyTemperature = "temperature"
+	roleSystem     = "system"
 )
 
 // Ollama runs a model inside your own network: nothing leaves it.
@@ -29,9 +32,9 @@ var _ Backend = (*Ollama)(nil)
 func (o *Ollama) Complete(ctx context.Context, system, user string) (string, Usage, error) {
 	in := map[string]any{
 		"model": o.Model, "stream": false, "format": answerSchema,
-		"messages": []map[string]string{{keyRole: "system", keyContent: system}, {keyRole: "user", keyContent: user}},
+		keyMessages: []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}},
 		// Ollama cuts long prompts to a small default context without an error.
-		"options": map[string]any{"temperature": 0, "num_predict": o.MaxTokens, "num_ctx": 16384},
+		"options": map[string]any{keyTemperature: 0, "num_predict": o.MaxTokens, "num_ctx": 16384},
 	}
 	var out struct {
 		Message struct {

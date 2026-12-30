@@ -3,18 +3,23 @@ package ai
 // answerSchema is the JSON schema of the answer, for the servers that can force
 // a model to follow one. parse still checks every answer.
 var answerSchema = object(map[string]any{
-	"category":   map[string]any{schemaType: "string", "enum": Categories},
-	"root_cause": map[string]any{schemaType: "string"},
+	"category":   map[string]any{schemaType: schemaString, "enum": Categories},
+	"root_cause": text(),
 	"confidence": map[string]any{schemaType: "number"},
-	"evidence":   list(map[string]any{schemaType: "string"}),
-	"steps":      list(map[string]any{schemaType: "string"}),
+	"evidence":   list(text()),
+	"steps":      list(text()),
 	"changes": list(object(map[string]any{
-		"key": map[string]any{schemaType: "string"},
-		"to":  map[string]any{schemaType: "string"},
+		"key": text(),
+		"to":  text(),
 	}, "key", "to")),
 }, "category", "root_cause", "confidence", "evidence", "steps", "changes")
 
-const schemaType = "type"
+const (
+	schemaType   = "type"
+	schemaString = "string"
+)
+
+func text() map[string]any { return map[string]any{schemaType: schemaString} }
 
 func object(properties map[string]any, required ...string) map[string]any {
 	return map[string]any{

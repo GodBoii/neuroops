@@ -89,7 +89,7 @@ func percentile(sorted []time.Duration, p int) time.Duration {
 }
 
 func TestPercentile(t *testing.T) {
-	var d []time.Duration
+	d := make([]time.Duration, 0, 20)
 	for i := range 20 {
 		d = append(d, time.Duration(i+1))
 	}

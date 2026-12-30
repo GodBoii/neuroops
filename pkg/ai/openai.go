@@ -31,8 +31,8 @@ var _ Backend = (*OpenAI)(nil)
 // the answer while it generates it.
 func (o *OpenAI) Complete(ctx context.Context, system, user string) (string, Usage, error) {
 	body, err := json.Marshal(map[string]any{
-		"model": o.Model, "temperature": 0, "max_tokens": o.MaxTokens,
-		"messages": []map[string]string{{keyRole: "system", keyContent: system}, {keyRole: "user", keyContent: user}},
+		"model": o.Model, keyTemperature: 0, "max_tokens": o.MaxTokens,
+		keyMessages: []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}},
 		"response_format": map[string]any{
 			"type":        "json_schema",
 			"json_schema": map[string]any{"name": "diagnosis", "strict": true, "schema": answerSchema},
@@ -77,11 +77,10 @@ func (o *OpenAI) Complete(ctx context.Context, system, user string) (string, Usa
 // notRunning tells a server that is off or loading from a wrong configuration:
 // an unknown host name is a mistake, waiting would not help.
 func notRunning(err error) bool {
-	var status *statusError
-	if errors.As(err, &status) {
+	if status, ok := errors.AsType[*statusError](err); ok {
 		return status.code == http.StatusServiceUnavailable
 	}
-	var dns *net.DNSError
-	var op *net.OpError
-	return errors.As(err, &op) && op.Op == "dial" && !errors.As(err, &dns)
+	_, unknownHost := errors.AsType[*net.DNSError](err)
+	op, ok := errors.AsType[*net.OpError](err)
+	return ok && op.Op == "dial" && !unknownHost
 }

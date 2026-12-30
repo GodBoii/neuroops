@@ -27,12 +27,13 @@ spec:
             - |
               ollama serve &
               until ollama list >/dev/null 2>&1; do sleep 1; done
-              ollama pull qwen2.5:7b
-              ollama cp qwen2.5:7b neuroops
+              ollama pull "$MODEL"
+              # The prompt with its logs is longer than the default context.
+              printf 'FROM %s\nPARAMETER num_ctx 16384\n' "$MODEL" > /tmp/Modelfile
+              ollama create neuroops -f /tmp/Modelfile
           env: &env
+            - { name: MODEL, value: "qwen2.5:7b" }
             - { name: OLLAMA_MODELS, value: /models }
-            # The prompt with its logs is longer than the default context.
-            - { name: OLLAMA_CONTEXT_LENGTH, value: "16384" }
             - { name: OLLAMA_NUM_PARALLEL, value: "1" }
             - { name: OLLAMA_KEEP_ALIVE, value: "-1" }
           volumeMounts: &mounts

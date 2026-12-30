@@ -21,6 +21,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	remediationv1alpha1 "github.com/SamyBaouche/neuroops/api/v1alpha1"
+	"github.com/SamyBaouche/neuroops/pkg/ai"
 	"github.com/SamyBaouche/neuroops/pkg/audit"
 	"github.com/SamyBaouche/neuroops/pkg/gitops"
 	"github.com/SamyBaouche/neuroops/pkg/notify"

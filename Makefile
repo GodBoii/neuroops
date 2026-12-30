@@ -358,7 +358,7 @@ secrets: ## Store the Slack webhook and GitHub token in AWS Secrets Manager (typ
 access: ## Let your current IP reach the cluster API (after a change of network).
 	@ip="$$(curl -sf https://checkip.amazonaws.com)/32"; \
 	allowed="$$(aws eks describe-cluster --name $(DEMO_CLUSTER) --region $(AWS_REGION) --no-cli-pager \
-		--query 'cluster.resourcesVpcConfig.publicAccessCidrs[0]' --output text 2>/dev/null)"; \
+		--query 'cluster.resourcesVpcConfig.publicAccessCidrs[0]' --output text 2>/dev/null || true)"; \
 	if [ -z "$$allowed" ]; then echo "No cluster, or no AWS session (aws login)"; \
 	elif [ "$$ip" = "/32" ]; then echo "Could not find your IP address"; exit 1; \
 	elif [ "$$ip" = "$$allowed" ]; then echo "$$ip already allowed"; \

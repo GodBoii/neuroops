@@ -33,7 +33,7 @@ reports a second time with the diagnosis.
 ## Consequences
 
 - The operator still does not scale anything itself: it publishes a number, KEDA acts.
-- The first diagnosis takes minutes. For a few incidents a day this is acceptable, for a busy cluster it is not.
+- The first diagnosis takes minutes: the model was ready after [450 s](../results.md#the-same-incidents-on-a-gpu-in-the-cluster). For a few incidents a day this is acceptable, for a busy cluster it is not.
 - Each start downloads the image and the model again, about 20 GB. A copy of the model in S3, or a disk snapshot, would be faster.
 - The API of the model has no password: any pod of the cluster can call it. Use `ai.openaiKeySecret` and a network policy on a
   shared cluster.

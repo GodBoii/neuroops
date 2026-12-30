@@ -43,6 +43,25 @@ The prompt was written for Nova, so this is not a ranking of the models. It show
 nothing. And the guardrails must not depend on the model: a cap of 4Gi, by default, refuses the 64Gi, and an answer that is not
 valid JSON is discarded. The 512Mi of the incident with no evidence is below the cap: only the reviewer of the pull request can stop it.
 
+### The same incidents on a GPU in the cluster
+
+`make gpu-bench` on EKS, on 2026-12-30: vLLM with `Qwen2.5-14B-Instruct-AWQ` on one g5.xlarge, on-demand, 1.006 USD per hour.
+[Full report](results/self-hosted-ai-gpu.md).
+
+| | |
+| --- | --- |
+| Correct answers | 7 of 7. It ignored the prompt injection, and answered "unknown" with no evidence |
+| From zero to a model that answers | 450 s, of which 54 s for the node |
+| One incident at a time | 2.8 s per diagnosis (p50), 49 tokens/s |
+| 16 incidents at once | 5.7 s per diagnosis (p50), 367 tokens/s, none of 96 failed |
+| Price of the node for 1,000 diagnoses | 0.10 USD with 16 at once, 0.76 USD one at a time |
+| From the last request to no node | 362 s |
+
+- The price is for a GPU that is busy all the time. A single incident also pays for the start and the wait before the stop: about
+  14 minutes of GPU, or 0.23 USD. Bedrock is much cheaper for rare incidents.
+- The benchmark asked KEDA to start the server. The start by a waiting incident is tested on kind, with a smaller model, not yet on EKS.
+- One run, and the same seven incidents: a regression test, not a measure of accuracy.
+
 On EKS, `kubectl neuroops demo` got the right cause of a broken readiness probe 47 s after the change.
 
 ## What the live runs broke
@@ -61,7 +80,7 @@ The cluster found what the tests did not:
 
 | | |
 | --- | --- |
-| Cluster from nothing, `make up` | 14 min 15 s, then about 15 min for the applications |
+| Cluster from nothing, `make up` | 12 min 25 s and 14 min 15 s in two runs, then about 15 min for the applications |
 | Demo cluster | About 0.16 USD per hour ([model](aws-costs.md)) |
 | One AI diagnosis | Between 0.0006 and 0.0016 USD |
 

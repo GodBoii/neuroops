@@ -12,7 +12,7 @@ from PIL import Image
 ROOTS = [pathlib.Path(p) / "resources" for p in site.getsitepackages() + sys.path if p]
 RES = next(p for p in ROOTS if (p / "aws").exists())
 OUT = pathlib.Path(__file__).parent
-W, H = 1860, 1060
+W, H = 1860, 1200
 INK, MUTE = "#1b2733", "#5b6b7b"
 o = []
 
@@ -56,14 +56,14 @@ def arrow(pts, c=INK, dash="", n=None, at=None):
 ORANGE, GREEN, RED, PURPLE, BLUE = "#c2570c", "#15803d", "#b91c1c", "#6d28d9", "#1d4ed8"
 
 # Frames
-box(330, 40, 1320, 850, "#232f3e", "#fbfcfd", 2)
+box(330, 40, 1320, 990, "#232f3e", "#fbfcfd", 2)
 o.append('<rect x="330" y="40" width="250" height="34" fill="#232f3e"/>')
 text(345, 63, "AWS Cloud · us-east-1", 16, 700, "#fff")
-box(600, 130, 720, 740, "#7c3aed", "#fdfcff", 2)
+box(600, 130, 720, 880, "#7c3aed", "#fdfcff", 2)
 text(618, 158, "VPC 10.42.0.0/16", 16, 700, "#6d28d9")
 icon("aws/network/internet-gateway.png", 780, 138, 28)
 text(814, 158, "Internet gateway · no NAT, no load balancer", 13, 400, MUTE)
-box(625, 180, 670, 670, "#ed7100", "#fffdfa", 2)
+box(625, 180, 670, 810, "#ed7100", "#fffdfa", 2)
 icon("aws/compute/elastic-kubernetes-service.png", 640, 192, 44)
 text(694, 212, "Amazon EKS 1.37", 17, 700, "#b45309")
 text(694, 232, "API open to one IP · access entries · created and destroyed per session", 13, 400, MUTE)
@@ -117,6 +117,17 @@ for x, az, cidr in [(645, "us-east-1a", "10.42.0.0/20"), (965, "us-east-1b", "10
     text(x + 14, 774, "Prefix delegation: 110 pods per node", 13, 400, MUTE)
     text(x + 14, 794, "S3 traffic through a gateway endpoint", 13, 400, MUTE)
 
+# The GPU node: only there while an incident needs the self-hosted model
+box(645, 842, 630, 130, PURPLE, "#faf7ff", 2, "7 5")
+text(659, 866, "Optional: self-hosted AI on a GPU, from zero and back", 14, 700, PURPLE)
+icon("aws/compute/ec2.png", 659, 884, 48)
+text(719, 903, "g5.xlarge or g6.xlarge", 16, 700)
+text(719, 923, "NVIDIA GPU, 24 GB", 13, 400, MUTE)
+text(719, 941, "Added by Karpenter", 13, 400, MUTE)
+text(965, 903, "vLLM · Qwen2.5 14B", 16, 700)
+text(965, 923, "Started by KEDA when an incident waits,", 13, 400, MUTE)
+text(965, 941, "stopped after the last one", 13, 400, MUTE)
+
 # Right side
 tile(1370, 235, 250, 130, "aws/ml/bedrock.png", "Amazon Bedrock", ["Nova 2 Lite: root cause,", "steps and proposed fix"], PURPLE, "#faf7ff", 2)
 box(1355, 450, 280, 420, RED, "#fffafa", 2, "7 5")
@@ -136,6 +147,7 @@ arrow([(570, 425), (608, 425), (608, 475), (643, 475)], BLUE, "", 4, (589, 425))
 arrow([(570, 590), (590, 590), (590, 725), (643, 725)], BLUE, "", 5, (590, 660))
 arrow([(1130, 400), (1130, 420), (960, 420), (960, 438)], PURPLE, "", 6, (1045, 420))
 arrow([(1275, 300), (1368, 300)], PURPLE, "", 7, (1336, 300))
+arrow([(1275, 345), (1285, 345), (1285, 907), (1277, 907)], PURPLE, "7 5", 11, (1285, 603))
 arrow([(1175, 260), (1175, 108), (292, 108)], GREEN, "", 8, (900, 108))
 arrow([(1275, 385), (1688, 385)], GREEN, "", 9, (1480, 385))
 arrow([(1429, 608), (1429, 630)], RED); arrow([(1429, 696), (1429, 718)], RED); arrow([(1561, 608), (1561, 718)], RED)
@@ -147,15 +159,17 @@ L = [(1, ORANGE, "OIDC: a 1-hour role, no AWS key in GitHub"), (2, ORANGE, "Push
      (3, BLUE, "Argo CD pulls the desired state from Git"), (4, BLUE, "Secrets synced through Pod Identity"),
      (5, BLUE, "Nodes pull images with their IAM role"), (6, PURPLE, "NeuroOps watches staging for failures"),
      (7, PURPLE, "Redacted context out, diagnosis back"), (8, GREEN, "The fix is a pull request: a human merges"),
-     (9, GREEN, "Alert with cause and steps"), (10, RED, "Budget or 3 AM: the cluster is deleted")]
+     (9, GREEN, "Alert with cause and steps"), (10, RED, "Budget or 3 AM: the cluster is deleted"),
+     (11, PURPLE, "Or the model in the cluster, no Bedrock")]
 for i, (n, c, t) in enumerate(L):
-    x, y = 345 + (i % 4) * 335, 925 + (i // 4) * 42
+    x, y = 345 + (i % 4) * 335, 1065 + (i // 4) * 42
     o.append(f'<circle cx="{x}" cy="{y}" r="13" fill="{c}"/>')
     text(x, y + 5, str(n), 14, 700, "#fff", "middle"); text(x + 22, y + 5, t, 14)
-text(30, 925, "How to read it", 16, 700)
-text(30, 948, "Follow the numbers. About 0.16 USD", 13, 400, MUTE)
-text(30, 966, "per hour while the cluster runs,", 13, 400, MUTE)
-text(30, 984, "about 1 USD per month when it is off.", 13, 400, MUTE)
+text(30, 1065, "How to read it", 16, 700)
+text(30, 1088, "Follow the numbers. About 0.16 USD", 13, 400, MUTE)
+text(30, 1106, "per hour while the cluster runs,", 13, 400, MUTE)
+text(30, 1124, "about 1 USD per month when it is off.", 13, 400, MUTE)
+text(30, 1142, "The GPU adds about 1 USD per hour.", 13, 400, MUTE)
 text(30, 58, "NeuroOps on AWS", 24, 700)
 
 marks = "".join(f'<marker id="a{c[1:]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'

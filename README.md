@@ -162,6 +162,7 @@ The names of the account and the repository are in the configuration: read [terr
 | Injected failures detected | 4 of 4, in 3 to 48 s ([game day](docs/gameday/report-2026-12-24.md)) |
 | Recorded incidents diagnosed by the AI | 7 of 7, for 0.0008 USD each, with Amazon Nova 2 Lite ([evaluation](docs/ai-eval.md)) |
 | The same incidents on a small local model | 4 of 7. It obeyed a prompt injection, and the memory cap is what stops that change ([details](docs/results.md#the-same-incidents-on-a-local-model)) |
+| The same incidents on a self-hosted 14B model, on a GPU started from zero | 7 of 7. Ready after 450 s, then 367 tokens/s with 16 incidents at once ([details](docs/results.md#the-same-incidents-on-a-gpu-in-the-cluster)) |
 | Broken release repaired with NeuroOps | 129 s and 214 s, of which 24 s and 111 s until a human merged the pull request |
 | The same kind of failure repaired by hand | 256 s, with the commands to run given |
 | Requests lost during these repairs | 0 of 2914 |

@@ -30,7 +30,7 @@ work to do: the last column says which.
 | Gap | Risk | Plan |
 | --- | --- | --- |
 | One maintainer, no on-call | An alert at night waits | Accepted for a demo |
-| MTTR is not measured yet, by hand or with NeuroOps | No proof that it helps | #32 |
+| The repair time was measured on [three runs](results.md#repair-time) only | Examples, not statistics | More game days |
 
 ## Security
 

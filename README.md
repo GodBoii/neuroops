@@ -133,7 +133,7 @@ All the settings, Slack and the AI included: [chart values](charts/neuroops/valu
 
 ## On AWS
 
-[![NeuroOps on AWS: GitHub Actions, ECR, EKS with Argo CD, Bedrock, Secrets Manager, S3 and the cost controls](docs/architecture/aws-architecture.png)](docs/architecture/README.md)
+[![NeuroOps on AWS: GitHub Actions, ECR, EKS with Argo CD, Bedrock or a self-hosted model on a GPU, Secrets Manager, S3 and the cost controls](docs/architecture/aws-architecture.png)](docs/architecture/README.md)
 
 A complete platform around the operator: EKS on Spot ARM nodes, Argo CD, signed images checked at admission, canary releases,
 Prometheus, Loki and Tempo, DORA metrics. About **0.16 USD per hour**, created and destroyed by one command.
@@ -144,6 +144,16 @@ make tf-global BUDGET_EMAIL=you@example.com      # once: budget alerts, kill swi
 make up                                          # the cluster, about 15 minutes
 make down                                        # nothing left to pay by the hour
 ```
+
+**Data that may not leave the cluster?** Run the model yourself. vLLM starts on a GPU when an incident needs it, and the GPU goes away after
+the last one: KEDA counts the waiting incidents, Karpenter adds and removes the node. About 1 USD per hour, only while it is on.
+
+```bash
+make gpu-on                                      # installs it, with no GPU running
+make gpu-bench                                   # starts it, measures it, stops it
+```
+
+[How it works, and the CPU version](docs/ai-advisor.md) · [why the incident waits, not the request](docs/adr/0010-self-hosted-model-from-zero.md)
 
 The names of the account and the repository are in the configuration: read [terraform/README.md](terraform/README.md) first.
 

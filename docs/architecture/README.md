@@ -12,7 +12,7 @@ between sessions costs about 1 USD per month.
 
 1. A pod fails in staging. The NeuroOps operator sees it through the Kubernetes API.
 2. A rule plans the fix when the failure is known (OOMKill, bad image, stuck rollout).
-3. The AI advisor (Amazon Bedrock) receives a redacted summary of the incident
+3. The AI advisor (Amazon Bedrock, or the model in the cluster) receives a redacted summary of the incident
    and returns the root cause, the evidence and the steps to fix it. When no rule
    covers the failure, it can also propose a change.
 4. The change goes through the guardrails, then becomes a pull request. A human merges.
@@ -33,7 +33,8 @@ only output is text and values from an allowlist.
 | Spot ARM nodes | About 70% cheaper than on-demand | A node can disappear with 2 minutes of notice | [Costs](../aws-costs.md) |
 | Karpenter on a small base | A third node exists only when pods need it | One more controller to run | [ADR 0009](../adr/0009-karpenter-on-a-small-base.md) |
 | Pull requests, not direct patches | Every change is reviewed and can be reverted | Slower than patching the cluster | [ADR 0006](../adr/0006-pull-requests-not-direct-patches.md) |
-| Bedrock, not a self-hosted model | No GPU to run, pay per incident | Data leaves the cluster, so it is redacted first | [ADR 0007](../adr/0007-bedrock-not-self-hosted-model.md) |
+| Bedrock by default | No GPU to run, pay per incident | Data leaves the cluster, so it is redacted first | [ADR 0007](../adr/0007-bedrock-not-self-hosted-model.md) |
+| A self-hosted model as an option, from zero | For data that may not leave the cluster | The first diagnosis takes about 8 minutes | [ADR 0010](../adr/0010-self-hosted-model-from-zero.md) |
 | Argo CD, not Flux | A UI for the demo, Argo Rollouts for the canary | More memory than Flux | [ADR 0008](../adr/0008-argocd-not-flux.md) |
 
 ## Security

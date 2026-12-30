@@ -1,4 +1,4 @@
-# vLLM, with the OpenAI API. No replica in Git: scaling.yaml starts it.
+# vLLM, with the OpenAI API. No replica in Git: base/scaling.yaml starts it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -60,16 +60,6 @@ spec:
           emptyDir: { sizeLimit: 40Gi }
         - name: shm
           emptyDir: { medium: Memory, sizeLimit: 2Gi }
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: llm
-  labels: { app.kubernetes.io/name: llm }
-spec:
-  selector: { app.kubernetes.io/name: llm }
-  ports:
-    - { name: http, port: 8000, targetPort: http }
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

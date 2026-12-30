@@ -1,0 +1,31 @@
+# The same as gpu.yaml, on 8 ARM vCPUs and with a smaller model: make cpu-on.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: self-hosted-ai
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SamyBaouche/neuroops.git
+    targetRevision: main
+    path: argocd/platform/self-hosted-ai/cpu
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: llm
+  # KEDA decides the number of replicas, not Git.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers: [/spec/replicas]
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # The ScaledObject needs the CRDs of KEDA, installed at the same time.
+    retry:
+      limit: 10
+      backoff: { duration: 30s, factor: 2, maxDuration: 3m }
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+      - SkipDryRunOnMissingResource=true

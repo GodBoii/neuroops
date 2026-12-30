@@ -116,6 +116,7 @@ jobs:
           helm template neuroops charts/neuroops -n neuroops-system --set ai.enabled=true --set ai.provider=openai \
             --set ai.openaiURL=http://llm.llm.svc:8000 --set ai.openaiKeySecret.name=llm --set ai.coldStartSeconds=900 |
             grep -A3 NEUROOPS_AI_OPENAI
+          for v in cpu gpu; do kubectl kustomize argocd/platform/self-hosted-ai/$v | grep "^kind:" | sort | uniq -c; done
       - name: Install on a fresh kind cluster
         run: |
           go install sigs.k8s.io/kind@latest

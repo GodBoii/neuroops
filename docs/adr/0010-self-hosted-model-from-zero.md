@@ -27,6 +27,7 @@ reports a second time with the diagnosis.
 - **vLLM**, through the OpenAI API: the same backend works with any compatible server.
 - **Only when it matters.** A failure that a rule can fix never starts a GPU.
 - **One GPU at most**, a limit of the Karpenter NodePool. Spot first.
+- **A CPU version** for accounts without a GPU quota, with a smaller model. Same address, same scaling.
 - **Bedrock stays the default.** This is an option (`make gpu-on`).
 
 ## Consequences

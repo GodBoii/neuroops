@@ -4,16 +4,18 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
 )
 
-// Message fields, the same in both APIs.
+// Message fields, the same in every API.
 const (
-	keyRole    = "role"
-	keyContent = "content"
+	keyRole        = "role"
+	keyContent     = "content"
+	keyMessages    = "messages"
+	keyTemperature = "temperature"
+	roleSystem     = "system"
 )
 
 // Ollama runs a model inside your own network: nothing leaves it.
@@ -29,10 +31,10 @@ var _ Backend = (*Ollama)(nil)
 // Complete implements Backend with Ollama's chat API.
 func (o *Ollama) Complete(ctx context.Context, system, user string) (string, Usage, error) {
 	in := map[string]any{
-		"model": o.Model, "stream": false, "format": "json",
-		"messages": []map[string]string{{keyRole: "system", keyContent: system}, {keyRole: "user", keyContent: user}},
+		"model": o.Model, "stream": false, "format": answerSchema,
+		keyMessages: chat(system, user),
 		// Ollama cuts long prompts to a small default context without an error.
-		"options": map[string]any{"temperature": 0, "num_predict": o.MaxTokens, "num_ctx": 16384},
+		"options": map[string]any{keyTemperature: 0, "num_predict": o.MaxTokens, "num_ctx": 16384},
 	}
 	var out struct {
 		Message struct {
@@ -57,6 +59,19 @@ func (o *Ollama) Complete(ctx context.Context, system, user string) (string, Usa
 	return out.Message.Content, Usage{InputTokens: out.PromptEvalCount, OutputTokens: out.EvalCount}, nil
 }
 
+// chat is the conversation: the instructions, then the incident.
+func chat(system, user string) []map[string]string {
+	return []map[string]string{{keyRole: roleSystem, keyContent: system}, {keyRole: "user", keyContent: user}}
+}
+
+// statusError is an answer other than 200.
+type statusError struct {
+	code int
+	text string
+}
+
+func (e *statusError) Error() string { return e.text }
+
 // doJSON sends a request and decodes a 200 answer. Errors carry the start of
 // the body, which holds the provider's message.
 func doJSON(c *http.Client, req *http.Request, out any) error {
@@ -73,7 +88,7 @@ func doJSON(c *http.Client, req *http.Request, out any) error {
 		return err
 	}
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s: %s", resp.Status, tail(string(body), 300))
+		return &statusError{code: resp.StatusCode, text: resp.Status + ": " + tail(string(body), 300)}
 	}
 	return json.Unmarshal(body, out)
 }

@@ -1,0 +1,26 @@
+# The self-hosted model on kind: started from zero by KEDA, asked, stopped.
+name: Self-hosted AI
+
+on:
+  pull_request:
+    paths: ["argocd/optional/**", "argocd/platform/self-hosted-ai/**", "test/self-hosted-ai/**", "pkg/ai/**", ".github/workflows/self-hosted-ai.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: azure/setup-helm@v4
+      - run: |
+          python3 -c "import yaml" || pip install pyyaml
+          go install sigs.k8s.io/kind@latest
+          kind create cluster --name llm-test
+      - run: ./test/self-hosted-ai/run.sh

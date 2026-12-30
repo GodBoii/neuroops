@@ -1,6 +1,6 @@
 # From zero to one server when an incident waits for a diagnosis, and back to zero
-# about six minutes after the last answer. No server means no GPU node: Karpenter
-# removes it.
+# about six minutes after the last answer. No server means no node for it:
+# Karpenter removes it.
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:

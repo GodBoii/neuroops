@@ -1,6 +1,7 @@
 package ai
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -13,7 +14,7 @@ import (
 )
 
 // TestLoad measures a model server with more and more incidents at once
-// (make gpu-bench). It only runs when NEUROOPS_LOAD is set.
+// (make gpu-bench, make cpu-bench). It only runs when NEUROOPS_LOAD is set.
 func TestLoad(t *testing.T) {
 	if os.Getenv("NEUROOPS_LOAD") == "" {
 		t.Skip("set NEUROOPS_LOAD=1 (make gpu-bench)")
@@ -22,7 +23,8 @@ func TestLoad(t *testing.T) {
 	if err != nil || advisor == nil {
 		t.Fatalf("NEUROOPS_AI_* variables: %v", err)
 	}
-	usdPerHour, _ := strconv.ParseFloat(os.Getenv("NEUROOPS_GPU_USD_PER_HOUR"), 64)
+	usdPerHour, _ := strconv.ParseFloat(os.Getenv("NEUROOPS_NODE_USD_PER_HOUR"), 64)
+	requests, _ := strconv.Atoi(os.Getenv("NEUROOPS_LOAD_REQUESTS"))
 	cases := loadCases(t)
 	names := make([]string, 0, len(cases))
 	for n := range cases {
@@ -34,7 +36,11 @@ func TestLoad(t *testing.T) {
 	b.WriteString("| At once | Diagnoses | Failed | p50 | p95 | Diagnoses per minute | Output tokens/s |" +
 		" USD per 1,000 |\n" +
 		"| --- | --- | --- | --- | --- | --- | --- | --- |\n")
-	for _, workers := range []int{1, 4, 8, 16} {
+	for level := range strings.SplitSeq(cmp.Or(os.Getenv("NEUROOPS_LOAD_AT_ONCE"), "1,4,8,16"), ",") {
+		workers, err := strconv.Atoi(level)
+		if err != nil || workers < 1 {
+			t.Fatalf("NEUROOPS_LOAD_AT_ONCE: %q is not a positive number", level)
+		}
 		jobs := make(chan Incident)
 		var mu sync.Mutex
 		var took []time.Duration
@@ -57,7 +63,7 @@ func TestLoad(t *testing.T) {
 			})
 		}
 		start := time.Now()
-		for i := range max(20, workers*6) {
+		for i := range cmp.Or(requests, max(20, workers*6)) {
 			in := cases[names[i%len(names)]].Incident
 			// First field of the prompt: the server cannot reuse the previous answer to the same incident.
 			in.Namespace = fmt.Sprintf("shop-%d-%d", workers, i)

@@ -1,0 +1,10 @@
+# Same address for both servers: the operator does not know which one answers.
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm
+  labels: { app.kubernetes.io/name: llm }
+spec:
+  selector: { app.kubernetes.io/name: llm }
+  ports:
+    - { name: http, port: 8000, targetPort: http }

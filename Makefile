@@ -278,7 +278,14 @@ demo-video: cli ## Record the CLI on the demo cluster: docs/images/demo.gif and 
 karpenter-demo: ## Ask for more CPU than the nodes have, and time Karpenter adding then removing a Spot node (about 5 min).
 	@./scripts/karpenter-demo.sh
 
-##@ Self-hosted AI on a GPU
+##@ Self-hosted AI
+
+# Argo CD retries until the CRDs of KEDA are there: wait for the last resource.
+define wait_for_ai
+	@echo "Installing (2 to 5 min)..."; for i in $$(seq 60); do \
+		kubectl get scaledobject llm -n llm >/dev/null 2>&1 && kubectl wait scaledobject llm -n llm --for=condition=Ready --timeout=2m && exit 0; \
+		sleep 10; done; kubectl get applications -n argocd; exit 1
+endef
 
 .PHONY: gpu-quota
 gpu-quota: ## Show how many GPU vCPUs AWS lets you run. One node needs 4.
@@ -288,15 +295,24 @@ gpu-quota: ## Show how many GPU vCPUs AWS lets you run. One node needs 4.
 
 .PHONY: gpu-on
 gpu-on: ## Install KEDA and the model server, at zero: no GPU is started, nothing more to pay.
-	@kubectl apply -f argocd/optional/self-hosted-ai.yaml
-	@echo "Ready when all three are Synced: kubectl get applications -n argocd keda nvidia-device-plugin self-hosted-ai"
+	@kubectl apply -f argocd/optional/keda.yaml -f argocd/optional/gpu.yaml
+	$(wait_for_ai)
 
 .PHONY: gpu-bench
 gpu-bench: ## Start the model from zero, measure it, stop it (about 20 min of GPU, less than 1 USD).
-	@./scripts/gpu-bench.sh
+	@./scripts/ai-bench.sh
 
-.PHONY: gpu-off
-gpu-off: ## Remove the model server, its GPU node and KEDA.
+.PHONY: cpu-on
+cpu-on: ## The same on ARM CPUs with a smaller model: slower, but needs no GPU quota.
+	@kubectl apply -f argocd/optional/keda.yaml -f argocd/optional/cpu.yaml
+	$(wait_for_ai)
+
+.PHONY: cpu-bench
+cpu-bench: ## Start the CPU model from zero, measure it, stop it (about 40 min, less than 1 USD).
+	@./scripts/ai-bench.sh
+
+.PHONY: ai-off
+ai-off: ## Remove the model server (GPU or CPU), its node and KEDA.
 	@kubectl delete application self-hosted-ai -n argocd --ignore-not-found --timeout=10m
 	@kubectl delete application keda nvidia-device-plugin -n argocd --ignore-not-found --timeout=5m
 

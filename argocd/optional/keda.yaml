@@ -1,0 +1,35 @@
+# Starts the model server when an incident waits for it. Installed by make gpu-on or
+# make cpu-on, not in argocd/apps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keda
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: https://kedacore.github.io/charts
+    chart: keda
+    targetRevision: 2.21.2
+    helm:
+      valuesObject:
+        resources:
+          operator:
+            requests: { cpu: 20m, memory: 100Mi }
+            limits: { memory: 512Mi }
+          metricServer:
+            requests: { cpu: 20m, memory: 100Mi }
+            limits: { memory: 512Mi }
+          webhooks:
+            requests: { cpu: 10m, memory: 50Mi }
+            limits: { memory: 256Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: keda
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry:
+      limit: 10
+      backoff: { duration: 30s, factor: 2, maxDuration: 3m }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

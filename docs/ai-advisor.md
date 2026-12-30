@@ -79,9 +79,12 @@ incident no rule can fix -> reported at once -> KEDA starts vLLM -> Karpenter ad
 ```bash
 make gpu-quota    # AWS often allows no GPU on a new account: ask first
 make gpu-on       # installs everything, with no GPU running
-make gpu-bench    # start time, quality and speed, in docs/results/self-hosted-ai.md
-make gpu-off
+make gpu-bench    # start time, quality and speed, in docs/results/
+make ai-off
 ```
+
+No GPU quota? `make cpu-on` and `make cpu-bench` do the same with a 7B model on 8 ARM vCPUs. An answer takes about a minute, and the
+model makes more mistakes.
 
 Why it works this way: [ADR 0010](adr/0010-self-hosted-model-from-zero.md).
 
